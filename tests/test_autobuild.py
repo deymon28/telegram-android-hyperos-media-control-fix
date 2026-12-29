@@ -430,6 +430,7 @@ class BuildPublicationTest(BuildFixture):
         provenance = json.loads((result / "build-provenance.json").read_text(encoding="utf-8"))
         self.assertFalse(provenance["device_tested"])
         self.assertEqual(provenance["version_code"], 12302)
+        self.assertNotIn(b"\r", (result / "SHA256SUMS.txt").read_bytes())
         checksums = (result / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(checksums), len(list(result.iterdir())) - 1)
         for line in checksums:

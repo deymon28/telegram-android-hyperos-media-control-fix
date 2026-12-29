@@ -351,7 +351,7 @@ def build(source: Path, args, env: dict) -> Path:
                       "signing_certificate_sha256": fingerprint.group(1).lower()}
         (staging / "build-provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
         checksums = "".join(f"{digest(path)}  {path.name}\n" for path in sorted(staging.iterdir()))
-        (staging / "SHA256SUMS.txt").write_text(checksums, encoding="utf-8")
+        (staging / "SHA256SUMS.txt").write_text(checksums, encoding="utf-8", newline="\n")
         staging.rename(output)
     print(f"SUCCESS: checked APK and corresponding source are in dist/{output.name}", flush=True)
     return output
