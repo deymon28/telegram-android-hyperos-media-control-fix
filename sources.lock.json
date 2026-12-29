@@ -1,57 +1,57 @@
 [
   {
-    "repository": "DrKLO/Telegram",
-    "revision": "f32ffeec763f0bdbf4bec25b52d654f77bff733d",
+    "repository": "TelegramMessenger/Telegram-Android",
+    "revision": "4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7",
     "path": ".",
-    "filename": "DrKLO-Telegram-f32ffeec763f0bdbf4bec25b52d654f77bff733d.zip",
+    "filename": "TelegramMessenger-Telegram-Android-4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7.zip",
     "format": "zip",
-    "url": "https://codeload.github.com/DrKLO/Telegram/zip/f32ffeec763f0bdbf4bec25b52d654f77bff733d",
-    "sha256": "d9dd56d717cfb34b8581fcdd6689f60e5e84b4d3cddcced69fa84080847eeb90"
+    "url": "https://codeload.github.com/TelegramMessenger/Telegram-Android/zip/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7",
+    "sha256": "48b7df82d98653f6cef1a0b7added2b18da63265227fa353093bee021d3f841b"
   },
   {
     "repository": "dkaraush/tlottie",
-    "revision": "31f1b542f88e7b4be9a01e749920d857535fc715",
+    "revision": "59164037c284f877c75b9b791d2cdd098b4352a9",
     "path": "TMessagesProj/jni/tlottie",
-    "filename": "dkaraush-tlottie-31f1b542f88e7b4be9a01e749920d857535fc715.zip",
+    "filename": "dkaraush-tlottie-59164037c284f877c75b9b791d2cdd098b4352a9.zip",
     "format": "zip",
-    "url": "https://codeload.github.com/dkaraush/tlottie/zip/31f1b542f88e7b4be9a01e749920d857535fc715",
-    "sha256": "4a76644eab08c42ee74ec7b2d0f9a57be6670958e0e8753ed95f0989ef26310a"
+    "url": "https://codeload.github.com/dkaraush/tlottie/zip/59164037c284f877c75b9b791d2cdd098b4352a9",
+    "sha256": "8638872489dadfe17c2f0b302745081dfa6d859bfc1e0e1880c129cbe6bcd3d7"
   },
   {
     "repository": "webmproject/libvpx",
-    "revision": "1024874c5919305883187e2953de8fcb4c3d7fa6",
+    "revision": "6df3ec34557879fff673706f4a1d9fbd0f3a6f0e",
     "path": "TMessagesProj/jni/third_party/libvpx",
-    "filename": "libvpx-1024874c5919305883187e2953de8fcb4c3d7fa6.zip",
-    "url": "https://codeload.github.com/webmproject/libvpx/zip/1024874c5919305883187e2953de8fcb4c3d7fa6",
-    "sha256": "98cd8c181daeba78c1ae413f1b5f0b7c475d0612dbfc9c913b75df26a75c1b08",
-    "format": "zip"
+    "filename": "webmproject-libvpx-6df3ec34557879fff673706f4a1d9fbd0f3a6f0e.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/webmproject/libvpx/zip/6df3ec34557879fff673706f4a1d9fbd0f3a6f0e",
+    "sha256": "7c1f7ab72e1ec25c0ccf9cc013dc274b7f8f63b235df4a7b7559d66cd440b335"
   },
   {
     "repository": "videolan/dav1d",
-    "revision": "54706fc6bc0cdecab7e9593974a4039cc038fca7",
+    "revision": "6c7bee685677fd997a431302be4fea8ea4017606",
     "path": "TMessagesProj/jni/third_party/dav1d",
-    "filename": "dav1d-54706fc6bc0cdecab7e9593974a4039cc038fca7.zip",
-    "url": "https://codeload.github.com/videolan/dav1d/zip/54706fc6bc0cdecab7e9593974a4039cc038fca7",
-    "sha256": "dc03b230985bd990a7377c16fc558f2be80717d27fc9e791106ee697993d42e0",
-    "format": "zip"
+    "filename": "videolan-dav1d-6c7bee685677fd997a431302be4fea8ea4017606.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/videolan/dav1d/zip/6c7bee685677fd997a431302be4fea8ea4017606",
+    "sha256": "991a0c6a32ccbf3dffa16dbf1e39bb02d55a861a2b85ff28ea6a503799c91cdd"
   },
   {
     "repository": "FFmpeg/FFmpeg",
-    "revision": "45f1910444f34b02621f9f0426ea1a538a613c41",
+    "revision": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
     "path": "TMessagesProj/jni/third_party/ffmpeg",
-    "filename": "FFmpeg-45f1910444f34b02621f9f0426ea1a538a613c41.zip",
-    "url": "https://codeload.github.com/FFmpeg/FFmpeg/zip/45f1910444f34b02621f9f0426ea1a538a613c41",
-    "sha256": "e828ad9c812b282c13b2b98ae44d24da3c9cb8171f94eda8e833adee286c8255",
-    "format": "zip"
+    "filename": "FFmpeg-FFmpeg-74e4393595cf2b5857f0da925c4e0dd74ea306e5.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/FFmpeg/FFmpeg/zip/74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+    "sha256": "1807439a700359ba3244b4e44e5016c346bfae55a714f0e6ba065b1b98690b7a"
   },
   {
     "repository": "dkaraush/jlatexmath-android",
-    "revision": "919e50b2f6f64b04b712cdb13d558ff9ecf9c8ed",
-    "path": "TMessagesProj/lib/jlatexmath",
-    "filename": "jlatexmath.zip",
-    "url": "https://codeload.github.com/dkaraush/jlatexmath-android/zip/919e50b2f6f64b04b712cdb13d558ff9ecf9c8ed",
-    "sha256": "6edf8a629ca43de8be02dfc7fbe4ce2b225e5c0eaad08f8ab364e808592781a1",
-    "format": "zip"
+    "revision": "7f5bf74af829081093b01155dbdd85acd2ee7c90",
+    "path": "TMessagesProj_Modules/jlatexmath",
+    "filename": "dkaraush-jlatexmath-android-7f5bf74af829081093b01155dbdd85acd2ee7c90.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/dkaraush/jlatexmath-android/zip/7f5bf74af829081093b01155dbdd85acd2ee7c90",
+    "sha256": "9b6371bbd0dac0b0c712d204b85a33b8e909ba0dab5266ec3afcfb1324a64540"
   },
   {
     "repository": "xiph/ogg",
@@ -82,30 +82,30 @@
   },
   {
     "repository": "libyuv",
-    "revision": "28ce69c2744a6aafdb58564e7b884aec3f66be5f",
+    "revision": "1e2e3a35993609da1d89ac170b907719d555f4b3",
     "path": "TMessagesProj/jni/third_party/libyuv",
-    "filename": "libyuv.tar.gz",
-    "url": "https://chromium.googlesource.com/libyuv/libyuv/+archive/28ce69c2744a6aafdb58564e7b884aec3f66be5f.tar.gz",
+    "filename": "libyuv-1e2e3a35993609da1d89ac170b907719d555f4b3.tar.gz",
     "format": "tar.gz",
-    "content_sha256": "512095b1db4c0a2e2c6c4a7357453502c21facfa4e7755218e5770962bea8a3c"
+    "url": "https://chromium.googlesource.com/libyuv/libyuv/+archive/1e2e3a35993609da1d89ac170b907719d555f4b3.tar.gz",
+    "content_sha256": "f686bd5828f87cdede637222f780591bb50af69d441b15f2034786dacfb2dc8a"
   },
   {
     "repository": "cisco/openh264",
-    "revision": "652bdb7719f30b52b08e506645a7322ff1b2cc6f",
+    "revision": "1bca62311e447fd9c39fc93de2c4b96cd5ce971c",
     "path": "TMessagesProj/jni/third_party/openh264",
-    "filename": "openh264-652bdb7719f30b52b08e506645a7322ff1b2cc6f.zip",
-    "url": "https://codeload.github.com/cisco/openh264/zip/652bdb7719f30b52b08e506645a7322ff1b2cc6f",
-    "sha256": "454b19b3ee56c6afc2ecdb496e61402632cf8c51a54d9dca9a38415b144ba95b",
-    "format": "zip"
+    "filename": "cisco-openh264-1bca62311e447fd9c39fc93de2c4b96cd5ce971c.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/cisco/openh264/zip/1bca62311e447fd9c39fc93de2c4b96cd5ce971c",
+    "sha256": "b1da7c75c1e6c69637cc27297473e4abe881eead289fec658c1951dce84e6a2d"
   },
   {
     "repository": "google/boringssl",
-    "revision": "2b44a3701a4788e1ef866ddc7f143060a3d196c9",
+    "revision": "3dc4b63808921e914a3fb1fa61869abc3938781b",
     "path": "TMessagesProj/jni/third_party/boringssl",
-    "filename": "google-boringssl-2b44a3701a4788e1ef866ddc7f143060a3d196c9.zip",
+    "filename": "google-boringssl-3dc4b63808921e914a3fb1fa61869abc3938781b.zip",
     "format": "zip",
-    "url": "https://codeload.github.com/google/boringssl/zip/2b44a3701a4788e1ef866ddc7f143060a3d196c9",
-    "sha256": "509c66b74bfc4ad27156b82bb8f38f0b344e865b439c1fe2fa292dc953f90a77"
+    "url": "https://codeload.github.com/google/boringssl/zip/3dc4b63808921e914a3fb1fa61869abc3938781b",
+    "sha256": "5b4a9e5b60df302ac4ff13b646546feef3d5c5a392c4a0fd2320f8eb672710b8"
   },
   {
     "repository": "tdlib/td",
@@ -118,39 +118,30 @@
   },
   {
     "repository": "Arseny271/media",
-    "revision": "c430d207677071b1873f9f18266d55ec45722180",
+    "revision": "393837e1b6f2591d0fa943c176fefeb5952955ad",
     "path": "TMessagesProj_Modules/media",
-    "filename": "Arseny271-media-c430d207677071b1873f9f18266d55ec45722180.zip",
+    "filename": "Arseny271-media-393837e1b6f2591d0fa943c176fefeb5952955ad.zip",
     "format": "zip",
-    "url": "https://codeload.github.com/Arseny271/media/zip/c430d207677071b1873f9f18266d55ec45722180",
-    "sha256": "b93683c7a8a1ab293b90f6b3ff1a0824fb36efef432cdfb35b5dcc0a5479edc4"
+    "url": "https://codeload.github.com/Arseny271/media/zip/393837e1b6f2591d0fa943c176fefeb5952955ad",
+    "sha256": "c018c2e6b6950830c256bdc6bb28615b3a9bf1abe7e6035a0a4e086f7ceee7d7"
   },
   {
     "repository": "abseil/abseil-cpp",
-    "revision": "54fac219c4ef0bc379dfffb0b8098725d77ac81b",
+    "revision": "d9b93ccc244c39cb02fc9a3413dbeeed0ac95e70",
     "path": "TMessagesProj/jni/third_party/absl",
-    "filename": "abseil-abseil-cpp-54fac219c4ef0bc379dfffb0b8098725d77ac81b.zip",
+    "filename": "abseil-abseil-cpp-d9b93ccc244c39cb02fc9a3413dbeeed0ac95e70.zip",
     "format": "zip",
-    "url": "https://codeload.github.com/abseil/abseil-cpp/zip/54fac219c4ef0bc379dfffb0b8098725d77ac81b",
-    "sha256": "3ac74ee85df4feec57aca7604f5b9cba215afb3f687779016e6be6a43d3a848a"
-  },
-  {
-    "repository": "wasm-micro-runtime/wasm-micro-runtime",
-    "revision": "25bd7eb63e828e4bd242cc9b38d260b4b31c6605",
-    "path": "TMessagesProj/jni/third_party/wamr",
-    "filename": "wasm-micro-runtime-wasm-micro-runtime-25bd7eb63e828e4bd242cc9b38d260b4b31c6605.zip",
-    "format": "zip",
-    "url": "https://codeload.github.com/wasm-micro-runtime/wasm-micro-runtime/zip/25bd7eb63e828e4bd242cc9b38d260b4b31c6605",
-    "sha256": "4fbc793e6a1171c969cb6f8094feb94b9338ea00944676a218a7e4aa3afac77a"
+    "url": "https://codeload.github.com/abseil/abseil-cpp/zip/d9b93ccc244c39cb02fc9a3413dbeeed0ac95e70",
+    "sha256": "f930be8c8c075086d93e1f3f4e572d6c6a72f8d72aa7c220fe74b3c8fa1f8a9a"
   },
   {
     "repository": "TelegramMessenger/tgcalls",
-    "revision": "ccbb57965020768c94f5b205ea08547a7e0fe49d",
+    "revision": "acbf59f0b6108af3afff0d64c7125ac25a27884a",
     "path": "TMessagesProj/jni/tgcalls",
-    "filename": "TelegramMessenger-tgcalls-ccbb57965020768c94f5b205ea08547a7e0fe49d.zip",
+    "filename": "TelegramMessenger-tgcalls-acbf59f0b6108af3afff0d64c7125ac25a27884a.zip",
     "format": "zip",
-    "url": "https://codeload.github.com/TelegramMessenger/tgcalls/zip/ccbb57965020768c94f5b205ea08547a7e0fe49d",
-    "sha256": "6df049db93f271a4cae28337982184484aaaf04fb2d88cb2ba9e333893db76be"
+    "url": "https://codeload.github.com/TelegramMessenger/tgcalls/zip/acbf59f0b6108af3afff0d64c7125ac25a27884a",
+    "sha256": "0d1856a53e2cea77276d6f531f1d8919e9bfd8bea9a0204b5f9524c4bf82dd47"
   },
   {
     "repository": "dkaraush/wallet-engine",
@@ -172,11 +163,128 @@
   },
   {
     "repository": "TelegramMessenger/libprisma",
-    "revision": "31a5d6fbbef8136e4a2b3adaf7b95e2ccaa7436d",
+    "revision": "94640c63c20eacdf70e37e23198d9ab53c802ebd",
     "path": "TMessagesProj/jni/third_party/libprisma",
-    "filename": "TelegramMessenger-libprisma-31a5d6fbbef8136e4a2b3adaf7b95e2ccaa7436d.zip",
+    "filename": "TelegramMessenger-libprisma-94640c63c20eacdf70e37e23198d9ab53c802ebd.zip",
     "format": "zip",
-    "url": "https://codeload.github.com/TelegramMessenger/libprisma/zip/31a5d6fbbef8136e4a2b3adaf7b95e2ccaa7436d",
-    "sha256": "9a5f6b1fd1470f980df514a8d39f2bf8c52e866708c12ca112fbf5107879af12"
+    "url": "https://codeload.github.com/TelegramMessenger/libprisma/zip/94640c63c20eacdf70e37e23198d9ab53c802ebd",
+    "sha256": "eeae274e59d319ed7cc28f6a74b424832092ddd0caff0582735b7f0b254314ae"
+  },
+  {
+    "repository": "dkaraush/tinylid",
+    "revision": "5fea3f090665ecec763589a5b1c5af43595e3e6d",
+    "path": "TMessagesProj/jni/tinylid",
+    "filename": "dkaraush-tinylid-5fea3f090665ecec763589a5b1c5af43595e3e6d.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/dkaraush/tinylid/zip/5fea3f090665ecec763589a5b1c5af43595e3e6d",
+    "sha256": "b5628f4461e06adaf6f8e871c2911942e0479bb42c997c49a0fdf3b3bdd3f504"
+  },
+  {
+    "repository": "TelegramMessenger/widget-sandbox",
+    "revision": "e4601ae1873e5421d46eb4020124241531460adf",
+    "path": "TMessagesProj/jni/twidget/widget-sandbox",
+    "filename": "TelegramMessenger-widget-sandbox-e4601ae1873e5421d46eb4020124241531460adf.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/TelegramMessenger/widget-sandbox/zip/e4601ae1873e5421d46eb4020124241531460adf",
+    "sha256": "6da6a1da6987f1d61116ec30fd46acde2a3993448207d87b193fd6f3f1cb5824"
+  },
+  {
+    "repository": "TelegramMessenger/twidget",
+    "revision": "fc24c4ebaf8cbdf4ffb4efa9b5ef2fbe504c11f4",
+    "path": "TMessagesProj/jni/twidget/twidget",
+    "filename": "TelegramMessenger-twidget-fc24c4ebaf8cbdf4ffb4efa9b5ef2fbe504c11f4.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/TelegramMessenger/twidget/zip/fc24c4ebaf8cbdf4ffb4efa9b5ef2fbe504c11f4",
+    "sha256": "95b42f58981eaf5f802f7a6a709baa9a10bfe7fd9243b1225335aa3efcaeddcb"
+  },
+  {
+    "repository": "dkaraush/tinyasr",
+    "revision": "70dc7786290e6481693242ab9f296b6e446576e1",
+    "path": "TMessagesProj/jni/tinyasr",
+    "filename": "dkaraush-tinyasr-70dc7786290e6481693242ab9f296b6e446576e1.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/dkaraush/tinyasr/zip/70dc7786290e6481693242ab9f296b6e446576e1",
+    "sha256": "0faa5c9b8fce8b8faef37db20b29c08da7b457dc476676892657c661540624d7"
+  },
+  {
+    "repository": "TelegramMessenger/nova-safe",
+    "revision": "a0d05eaabffd719627c9e7304604d60af04acb32",
+    "path": "TMessagesProj/jni/twidget/nova-safe",
+    "filename": "TelegramMessenger-nova-safe-a0d05eaabffd719627c9e7304604d60af04acb32.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/TelegramMessenger/nova-safe/zip/a0d05eaabffd719627c9e7304604d60af04acb32",
+    "sha256": "443ca9b12e59b38e1c7cdab000d1604dbf08f0eaeacb1b617338a854f2a71ef5"
+  },
+  {
+    "repository": "ali-fareed/webrtc",
+    "revision": "f52456fd658c01de0551d23a44ebfffe0f35c128",
+    "path": "TMessagesProj/jni/voip/webrtc",
+    "filename": "ali-fareed-webrtc-f52456fd658c01de0551d23a44ebfffe0f35c128.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/ali-fareed/webrtc/zip/f52456fd658c01de0551d23a44ebfffe0f35c128",
+    "sha256": "146b88422efcf49db647d455bfc9c60d0148143fe990d71aa4b019f209f965a8"
+  },
+  {
+    "repository": "libsrtp",
+    "revision": "cd5d177bf1fde755ddb4c7f0d9ff7693f8b49e5e",
+    "path": "TMessagesProj/jni/third_party/libsrtp",
+    "filename": "libsrtp-cd5d177bf1fde755ddb4c7f0d9ff7693f8b49e5e.tar.gz",
+    "format": "tar.gz",
+    "url": "https://chromium.googlesource.com/chromium/deps/libsrtp/+archive/cd5d177bf1fde755ddb4c7f0d9ff7693f8b49e5e.tar.gz",
+    "content_sha256": "944ff2e0f40430d745e07d21cea381e7ae1beac550f6d8c695c869494703e112"
+  },
+  {
+    "repository": "cisco/sframe",
+    "revision": "6a37f061f4eda0c6594c91ecf99b5ff498c8c124",
+    "path": "TMessagesProj/jni/third_party/sframe",
+    "filename": "cisco-sframe-6a37f061f4eda0c6594c91ecf99b5ff498c8c124.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/cisco/sframe/zip/6a37f061f4eda0c6594c91ecf99b5ff498c8c124",
+    "sha256": "678860fd900325c21938a4a74a29edc4b584ea039ec82089d606e90f4f87e2bd"
+  },
+  {
+    "repository": "sqlite/sqlite",
+    "revision": "57520227c95396ce39ba6ecaac8d475b78dd3964",
+    "path": "TMessagesProj/jni/third_party/sqlite",
+    "filename": "sqlite-sqlite-57520227c95396ce39ba6ecaac8d475b78dd3964.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/sqlite/sqlite/zip/57520227c95396ce39ba6ecaac8d475b78dd3964",
+    "sha256": "f3321af807be326e249a92d84bbcdd749c145f9db88187f683a7298ab755da82"
+  },
+  {
+    "repository": "TelegramMessenger/mtproto-engine",
+    "revision": "0ba93d87ea300178ad8d2c0f6acdf636163d0000",
+    "path": "TMessagesProj/jni/mtproto-engine",
+    "filename": "TelegramMessenger-mtproto-engine-0ba93d87ea300178ad8d2c0f6acdf636163d0000.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/TelegramMessenger/mtproto-engine/zip/0ba93d87ea300178ad8d2c0f6acdf636163d0000",
+    "sha256": "84a6cb24f6a8ba72be6f31a6527d7c154865f7a304e0d845fd9cf00e24335811"
+  },
+  {
+    "repository": "TelegramMessenger/quickjs",
+    "revision": "fbc91d85432b967d5ad112308e6c752f7b5a9417",
+    "path": "TMessagesProj/jni/twidget/widget-sandbox/packages/ios/Sources/CQuickJS/quickjs",
+    "filename": "TelegramMessenger-quickjs-fbc91d85432b967d5ad112308e6c752f7b5a9417.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/TelegramMessenger/quickjs/zip/fbc91d85432b967d5ad112308e6c752f7b5a9417",
+    "sha256": "444b1d683dc2abccf780eb3a3be62da38b3330e188553c08a5efe1a6fa70c7b5"
+  },
+  {
+    "repository": "tc39/test262",
+    "revision": "d53ebc8b1931d9f1541e43d59650776e4b766248",
+    "path": "TMessagesProj/jni/twidget/nova-safe/tests/test262",
+    "filename": "tc39-test262-d53ebc8b1931d9f1541e43d59650776e4b766248.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/tc39/test262/zip/d53ebc8b1931d9f1541e43d59650776e4b766248",
+    "sha256": "8fbdcb0afe5d5c24168123dd6c7d410f70f03babdab3154231fb9339bf6b85f0"
+  },
+  {
+    "repository": "tc39/test262",
+    "revision": "5ef1e5723be95296f36afb0386676fed0205869c",
+    "path": "TMessagesProj/jni/twidget/widget-sandbox/packages/ios/Sources/CQuickJS/quickjs/test262",
+    "filename": "tc39-test262-5ef1e5723be95296f36afb0386676fed0205869c.zip",
+    "format": "zip",
+    "url": "https://codeload.github.com/tc39/test262/zip/5ef1e5723be95296f36afb0386676fed0205869c",
+    "sha256": "4fcd2656a00a4e8ae4c4d3cc082e6e35f87e92e1fb72c68ecec338c4d292ea2f"
   }
 ]

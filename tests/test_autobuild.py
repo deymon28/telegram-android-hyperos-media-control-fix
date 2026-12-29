@@ -62,7 +62,7 @@ class BuildFixture(unittest.TestCase):
             self.write(module / "build.gradle", "// Synthetic build script.\n")
         self.write(self.source / "TMessagesProj/src/main/java/Existing.java", "class Existing {}\n")
         self.write(self.source / "sources.lock.json", json.dumps([
-            {"repository": "DrKLO/Telegram", "revision": "1" * 40, "path": "."},
+            {"repository": "TelegramMessenger/Telegram-Android", "revision": "1" * 40, "path": "."},
         ]))
         root_patch = mock.patch.object(autobuild, "ROOT", self.project)
         root_patch.start()
@@ -279,6 +279,19 @@ class PreparedInventoryTest(BuildFixture):
         self.write(self.source / "TMessagesProj_AppStandalone/build/outputs/build.log", "synthetic build output\n")
         self.write(self.source / ".gradle/cache.bin", "synthetic cache\n")
         self.assertEqual(source_tools.verify_prepared(self.source, self.project), manifest)
+
+    def test_only_media3_modules_may_generate_a_buildout_folder(self):
+        self.write(self.source / "TMessagesProj_Modules/media/libraries/session/build.gradle.kts", "synthetic module\n")
+        manifest = self.snapshot()
+        self.write(self.source / "TMessagesProj_Modules/media/libraries/session/buildout/outputs/session.aar", "synthetic output\n")
+        self.assertEqual(source_tools.verify_prepared(self.source, self.project), manifest)
+        for name in ("TMessagesProj/buildout/Injected.java",
+                     "TMessagesProj_Modules/media/libraries/session/src/buildout/Injected.java"):
+            with self.subTest(name=name):
+                self.write(self.source / name, "class Injected {}\n")
+                with self.assertRaises(source_tools.SourceError):
+                    source_tools.verify_prepared(self.source, self.project)
+                (self.source / name).unlink()
 
     def test_inventory_paths_cannot_escape_the_source_tree(self):
         manifest = self.snapshot()

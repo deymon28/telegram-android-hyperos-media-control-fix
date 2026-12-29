@@ -2,8 +2,8 @@
 
 An unofficial Telegram Android client with media-control fixes for headphones and
 watches on HyperOS, plus a current-upstream APK autobuilder. The reviewed baseline
-is Telegram 13.0.2 at commit
-[`f32ffeec763f0bdbf4bec25b52d654f77bff733d`](https://github.com/DrKLO/Telegram/tree/f32ffeec763f0bdbf4bec25b52d654f77bff733d).
+is Telegram 13.4.6 at commit
+[`4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7`](https://github.com/TelegramMessenger/Telegram-Android/tree/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7).
 
 TG Media uses the separate package `org.telegram.tgmedia.web` and can be installed
 alongside official Telegram. It has its own account sessions and local data.
@@ -45,6 +45,9 @@ Use `--locked` for the reviewed source version. Publication remains a manual ste
   Telegram after an in-chat sound, holds an idle sound player. Android routes media
   buttons to any app with an active player, so a paused TG Media track keeps a
   silent marker until another app starts media playback.
+- Return the paused player to the foreground before it resumes. Android 17, the base of
+  HyperOS 4, removes that state after about ten minutes of pause and then silences
+  background sound without an error.
 - Release in-chat sound players after five idle seconds, so TG Media itself does
   not take headset buttons from other media apps.
 - Give eligible full-screen videos a media session and preserve ownership during

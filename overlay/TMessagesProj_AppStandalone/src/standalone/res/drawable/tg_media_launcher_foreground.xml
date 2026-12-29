@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Chat bubble. -->
+    <path android:strokeColor="#F4F4F5" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M54,33 A22,22 0 0 1 54,77 C50.5,77 47.2,76.2 44.3,74.8 L35.5,77 L37.8,68.8 A22,22 0 0 1 54,33 Z" />
+    <!-- Headphone cups. -->
+    <path android:fillColor="#F4F4F5" android:pathData="M30,46 A5,5 0 0 0 25,51 V60 A5,5 0 0 0 30,65 H33.5 V46 Z" />
+    <path android:fillColor="#F4F4F5" android:pathData="M78,46 A5,5 0 0 1 83,51 V60 A5,5 0 0 1 78,65 H74.5 V46 Z" />
+    <!-- Play. -->
+    <path android:fillColor="#F4F4F5" android:pathData="M48.5,48 A2,2 0 0 1 51.5,46.3 L63,53.3 A2,2 0 0 1 63,56.7 L51.5,63.7 A2,2 0 0 1 48.5,62 Z" />
+</vector>

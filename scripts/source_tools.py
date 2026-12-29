@@ -1,6 +1,7 @@
 """Resolve official Telegram source and safely prepare a patched, pinned tree."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import configparser
 import hashlib
 import json
@@ -21,9 +22,25 @@ import zipfile
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = "DrKLO/Telegram"
+# Hashing is limited by file opening, not by CPU; upstream has more than 170,000 small files.
+HASH_THREADS = 8
+UPSTREAM = "TelegramMessenger/Telegram-Android"
+# The official repository moved in 2026; locks made before the move keep the old name.
+UPSTREAM_NAMES = (UPSTREAM, "DrKLO/Telegram")
+# Reviewed googlesource submodules. Any other path on that host still stops the build.
+GOOGLESOURCE = {
+    "libyuv": "https://chromium.googlesource.com/libyuv/libyuv",
+    "libsrtp": "https://chromium.googlesource.com/chromium/deps/libsrtp",
+}
 SHA = re.compile(r"[0-9a-f]{40}")
 REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+# iOS benchmark links in mtproto-engine that point into the iOS repository. They are stored
+# as their text and never followed; every other link leaving its archive is rejected.
+REVIEWED_OUTSIDE_LINKS = {
+    ("bench/mtprotokit-client/Vendor/MtProtoKit", "../../../../../submodules/MtProtoKit"),
+    ("bench/mtprotokit-client/Vendor/OpenSSLEncryptionProvider", "../../../../../submodules/OpenSSLEncryptionProvider"),
+    ("bench/telegramcore-client/Vendor/OpenSSLEncryptionProvider", "../../../../../submodules/OpenSSLEncryptionProvider"),
+}
 
 
 class SourceError(RuntimeError):
@@ -162,6 +179,8 @@ def extract(archive: Path, destination: Path, archive_format: str) -> None:
                 source_links[relative.as_posix()] = link
                 if re.search(r'[\\:*?<>|"\x00-\x1f]', link) or link.startswith("/"):
                     raise SourceError("Unsafe source symlink target.")
+                if (relative.as_posix(), link) in REVIEWED_OUTSIDE_LINKS:
+                    return item
                 normalized = safe_relative(posixpath.normpath((relative.parent / link).as_posix()))
                 if any(name != normalized and name.is_relative_to(normalized) for name in member_map):
                     raise SourceError("Source directory symlinks are unsupported.")
@@ -227,8 +246,8 @@ def validate_entry(entry: dict) -> None:
             raise SourceError("Invalid locked SHA-256 digest.")
     if "content_sha256" in entry and entry["format"] != "tar.gz":
         raise SourceError("Content digests are only used for regenerated TAR archives.")
-    if entry["repository"] == "libyuv":
-        url = f"https://chromium.googlesource.com/libyuv/libyuv/+archive/{entry['revision']}.tar.gz"
+    if entry["repository"] in GOOGLESOURCE:
+        url = f"{GOOGLESOURCE[entry['repository']]}/+archive/{entry['revision']}.tar.gz"
     elif REPO.fullmatch(entry["repository"]):
         url = f"https://codeload.github.com/{entry['repository']}/zip/{entry['revision']}"
     else:
@@ -284,10 +303,10 @@ def source_entry(repository: str, revision: str, path: str, known: list[dict]) -
     for existing in known:
         if existing["repository"] == repository and existing["revision"] == revision:
             return dict(existing, path=path)
-    if repository == "libyuv":
+    if repository in GOOGLESOURCE:
         return {"repository": repository, "revision": revision, "path": path,
-                "filename": f"libyuv-{revision}.tar.gz", "format": "tar.gz",
-                "url": f"https://chromium.googlesource.com/libyuv/libyuv/+archive/{revision}.tar.gz"}
+                "filename": f"{repository}-{revision}.tar.gz", "format": "tar.gz",
+                "url": f"{GOOGLESOURCE[repository]}/+archive/{revision}.tar.gz"}
     return {"repository": repository, "revision": revision, "path": path,
             "filename": repository.replace("/", "-") + f"-{revision}.zip", "format": "zip",
             "url": f"https://codeload.github.com/{repository}/zip/{revision}"}
@@ -297,7 +316,7 @@ def module_entries(repository: str, revision: str, location: Path, prefix: str, 
     modules_file = location / ".gitmodules"
     if not modules_file.exists():
         return []
-    if repository == "libyuv":
+    if repository in GOOGLESOURCE:
         raise SourceError("New nested googlesource submodules require a reviewed lock update.")
     config = configparser.ConfigParser(interpolation=None)
     config.read(modules_file, encoding="utf-8")
@@ -314,10 +333,11 @@ def module_entries(repository: str, revision: str, location: Path, prefix: str, 
         match = re.fullmatch(r"https://github.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?", url)
         if match:
             module_repo = match.group(1)
-        elif url.rstrip("/") == "https://chromium.googlesource.com/libyuv/libyuv":
-            module_repo = "libyuv"
         else:
-            raise SourceError("New submodule host requires review before building.")
+            module_repo = next((name for name, location_url in GOOGLESOURCE.items()
+                                if url.rstrip("/") == location_url), None)
+            if not module_repo:
+                raise SourceError("New submodule host requires review before building.")
         entries.append(source_entry(module_repo, commits[path], (PurePosixPath(prefix) / relative).as_posix(), known))
     if len(entries) != len(commits):
         raise SourceError("Not every upstream Git submodule is represented in .gitmodules.")
@@ -355,10 +375,11 @@ def snapshot(target: Path, project: Path = ROOT) -> None:
     print("Recording the complete prepared-source inventory", flush=True)
     paths = [path for path in sorted(target.rglob("*")) if path.is_file()]
     files = {}
-    for index, path in enumerate(paths, 1):
-        files[path.relative_to(target).as_posix()] = digest(path)
-        if index % max(len(paths) // 10, 1) == 0 or index == len(paths):
-            print(f"Recorded source inputs: {index}/{len(paths)}", flush=True)
+    with ThreadPoolExecutor(HASH_THREADS) as pool:
+        for index, (path, value) in enumerate(zip(paths, pool.map(digest, paths)), 1):
+            files[path.relative_to(target).as_posix()] = value
+            if index % max(len(paths) // 10, 1) == 0 or index == len(paths):
+                print(f"Recorded source inputs: {index}/{len(paths)}", flush=True)
     (target / "prepared-manifest.json").write_text(json.dumps({
         "patch_inputs": project_inputs(project), "files": files,
     }, indent=2) + "\n", encoding="utf-8")
@@ -370,16 +391,28 @@ def verify_prepared(target: Path, project: Path = ROOT) -> dict:
     if manifest["patch_inputs"] != project_inputs(project):
         raise SourceError("Patch or overlay changed after source preparation; prepare a fresh tree.")
     total = len(manifest["files"])
-    for index, (name, expected) in enumerate(manifest["files"].items(), 1):
+
+    def unchanged(item):
+        name, expected = item
         path = output_path(target, safe_relative(name))
-        if not path.is_file() or digest(path) != expected:
-            raise SourceError("Prepared source changed; prepare a fresh tree before building or packaging.")
-        if index % max(total // 10, 1) == 0 or index == total:
-            print(f"Verified source inputs: {index}/{total}", flush=True)
+        return path.is_file() and digest(path) == expected
+
+    pool = ThreadPoolExecutor(HASH_THREADS)
+    try:
+        for index, matches in enumerate(pool.map(unchanged, manifest["files"].items()), 1):
+            if not matches:
+                raise SourceError("Prepared source changed; prepare a fresh tree before building or packaging.")
+            if index % max(total // 10, 1) == 0 or index == total:
+                print(f"Verified source inputs: {index}/{total}", flush=True)
+    finally:
+        pool.shutdown(cancel_futures=True)
     modules = {PurePosixPath(name).parent for name in manifest["files"]
                if PurePosixPath(name).name in {"build.gradle", "build.gradle.kts"}}
     allowed_generated = {(module / folder).as_posix() for module in modules
                          for folder in ("build", ".gradle", ".cxx", ".kotlin")}
+    # The included Media3 build names its output folder in its own gradle.properties.
+    media = PurePosixPath("TMessagesProj_Modules/media")
+    allowed_generated |= {(module / "buildout").as_posix() for module in modules if module.is_relative_to(media)}
     for directory, folders, filenames in os.walk(target):
         folders[:] = [name for name in folders
                       if (Path(directory) / name).relative_to(target).as_posix() not in allowed_generated]
@@ -398,7 +431,7 @@ def prepare(target: Path, cache: Path, *, ref: str = "latest", lock: Path | None
     for path in sorted(cache.glob("resolved-*.json")) if cache.exists() else []:
         known += json.loads(path.read_text(encoding="utf-8"))
     entries = json.loads(lock.read_text(encoding="utf-8")) if lock else [source_entry(UPSTREAM, resolve_ref(ref), ".", known)]
-    if not entries or entries[0]["repository"] != UPSTREAM or entries[0]["path"] != ".":
+    if not entries or entries[0]["repository"] not in UPSTREAM_NAMES or entries[0]["path"] != ".":
         raise SourceError("The first lock entry must be the official Telegram root.")
     for item in entries:
         validate_entry(item)

@@ -19,34 +19,101 @@ VIEWER = pathlib.Path(os.environ.get('PHOTO_VIEWER_SOURCE', str(SOURCE_ROOT / 'T
 
 
 class MediaRegistrationTest(unittest.TestCase):
-    def test_pip_does_not_create_a_competing_session_for_a_source_that_owns_its_session(self):
-        controller = SOURCE_ROOT / 'TMessagesProj/src/main/java/org/telegram/messenger/pip/PipActivityController.java'
-        source = controller.read_text(encoding='utf-8')
-        predicate = re.search(r'if \(([^\n]+)\) \{\s*mediaSession = new MediaSession(?:Compat|\.Builder)', source)
-        self.assertIsNotNone(predicate, 'PiP media-session creation predicate was not found.')
+    def test_pip_does_not_create_a_competing_session_for_a_player_that_already_has_one(self):
+        viewer = VIEWER.read_text(encoding='utf-8')
+        method = re.search(r'public androidx\.media3\.common\.Player getMediaSessionPlayer\(\) \{.*?\n        \}', viewer, re.S)
+        self.assertIsNotNone(method, 'PhotoViewer no longer exposes its PiP media-session player.')
+        host = (SOURCE_ROOT / 'TMessagesProj/src/main/java/org/telegram/utils/pip/SystemHost.java').read_text(encoding='utf-8')
+        self.assertEqual(len(re.findall(r'new MediaSession\.Builder\(', host)), 1)
+        self.assertRegex(host, r'player = session != null \? session\.content\.getMediaSessionPlayer\(\) : null;\s*'
+                               r'if \(player == null\) \{\s*releaseMediaSession\(\);\s*return;')
         program = '''
 class PipRegistrationProbe {
-    static class Source { boolean needMediaSession; Source(boolean needs) { needMediaSession = needs; } }
+    static class VideoPlayer { Object player = new Object(); }
+    static VideoPlayer videoPlayer;
+    static Object videoMediaSession;
+    static boolean embed;
+    boolean isEmbed() { return embed; }
+    METHOD
     public static void main(String[] args) {
-        int[][] cases = {{1, 1, 0, 0}, {0, 1, 1, 1}, {1, 0, 0, 0}, {1, 1, 1, 0}, {0, 1, 0, 0}};
-        for (int[] item : cases) {
-            boolean oldMediaSession = item[0] == 1;
-            Source newSource = item[1] == 1 ? new Source(item[2] == 1) : null;
-            boolean newMediaSession = newSource != null && newSource.needMediaSession;
-            int created = 0;
-            if (oldMediaSession != newMediaSession) {
-                if (EXPRESSION) { created++; }
-            }
-            if (created != item[3]) {
-                throw new AssertionError("PiP created an unwanted competing media session");
-            }
-        }
-        System.out.println("PASS: 5 PiP session ownership transitions");
+        PipRegistrationProbe content = new PipRegistrationProbe();
+        if (content.getMediaSessionPlayer() != null) throw new AssertionError("no player, no session");
+        videoPlayer = new VideoPlayer();
+        if (content.getMediaSessionPlayer() != videoPlayer.player) throw new AssertionError("PiP must own a session for other videos");
+        videoMediaSession = new Object();
+        if (content.getMediaSessionPlayer() != null) throw new AssertionError("PiP created an unwanted competing media session");
+        videoMediaSession = null;
+        embed = true;
+        if (content.getMediaSessionPlayer() != null) throw new AssertionError("embedded pages have no player");
+        System.out.println("PASS: 4 PiP session ownership states");
     }
 }
-'''.replace('EXPRESSION', predicate.group(1))
+'''.replace('METHOD', method.group(0).replace('androidx.media3.common.Player', 'Object'))
         with tempfile.TemporaryDirectory(prefix='pip-registration-') as folder:
             probe = pathlib.Path(folder) / 'PipRegistrationProbe.java'
+            probe.write_text(program, encoding='utf-8')
+            result = subprocess.run([str(JAVA / ('java.exe' if os.name == 'nt' else 'java')), str(probe)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout.strip())
+
+    def test_paused_playback_returns_to_the_foreground_before_sound_starts(self):
+        """Android 17 silences background audio of an app without a foreground service."""
+        source = SERVICE.read_text(encoding='utf-8')
+        methods = []
+        for name in ('static void ensureForegroundForPlayback()', 'private void promoteToForeground()'):
+            match = re.search(re.escape(name) + r' \{.*?\n    \}', source, re.S)
+            self.assertIsNotNone(match, name)
+            methods.append(match.group(0))
+        controller = SERVICE.with_name('MediaController.java').read_text(encoding='utf-8', errors='replace')
+        resume = re.search(r'private boolean resumeAudio\(.*?\n    \}', controller, re.S).group(0)
+        self.assertLess(resume.index('MusicPlayerService.ensureForegroundForPlayback();'), resume.index('audioPlayer.play();'))
+        self.assertRegex(source, r'if \(!foregroundServiceIsStarted \|\| isPlaying\) \{\s*promoteToForeground\(\);')
+        self.assertRegex(controller, r'AUDIOFOCUS_REQUEST_GRANTED\) \{\s*audioFocus = AUDIO_FOCUSED;\s*\} else \{[^}]*hasAudioFocus = 0;')
+        program = '''
+class MusicPlayerService {
+    static class Build {
+        static class VERSION { static int SDK_INT = 37; }
+        static class VERSION_CODES { static final int S = 31; }
+    }
+    static class Notification {}
+    static class FileLog { static int logged; static void e(Throwable t) { logged++; } }
+    static class NotificationManager { void notify(int id, Notification n) { notified++; } }
+    static final int ID_NOTIFICATION = 5;
+    static final String NOTIFICATION_SERVICE = "notification";
+    static int started, notified;
+    static boolean refuse;
+    static MusicPlayerService runningService;
+    boolean foregroundServiceIsStarted;
+    Notification lastNotification;
+    Object getSystemService(String name) { return new NotificationManager(); }
+    void startForeground(int id, Notification n) {
+        if (refuse) throw new IllegalStateException("background start refused");
+        started++;
+    }
+    METHODS
+    static void check(boolean ok, String message) { if (!ok) throw new AssertionError(message); }
+    public static void main(String[] args) {
+        ensureForegroundForPlayback();
+        runningService = new MusicPlayerService();
+        ensureForegroundForPlayback();
+        check(started == 0, "no service or no notification yet");
+        runningService.lastNotification = new Notification();
+        runningService.foregroundServiceIsStarted = true;
+        ensureForegroundForPlayback();
+        check(started == 1, "a demoted service must return to the foreground");
+        refuse = true;
+        ensureForegroundForPlayback();
+        check(started == 1 && notified == 1 && FileLog.logged == 1, "a refused start must keep the controls");
+        refuse = false;
+        Build.VERSION.SDK_INT = 30;
+        ensureForegroundForPlayback();
+        check(started == 1, "older Android keeps upstream behavior");
+        System.out.println("PASS: 5 foreground restoration states");
+    }
+}
+'''.replace('METHODS', '\n    '.join(methods))
+        with tempfile.TemporaryDirectory(prefix='foreground-') as folder:
+            probe = pathlib.Path(folder) / 'MusicPlayerService.java'
             probe.write_text(program, encoding='utf-8')
             result = subprocess.run([str(JAVA / ('java.exe' if os.name == 'nt' else 'java')), str(probe)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -127,7 +194,7 @@ class RegistrationProbe {
         static String getSystemProperty(String name) { return property; }
     }
     public static void main(String[] args) {
-        int[][] cases = {{19, 0}, {19, 1}, {21, 0}, {21, 1}, {33, 1}, {34, 1}, {35, 1}, {36, 1}, {36, 0}};
+        int[][] cases = {{19, 0}, {19, 1}, {21, 0}, {21, 1}, {33, 1}, {34, 1}, {35, 1}, {36, 1}, {36, 0}, {37, 1}, {37, 0}};
         for (int[] item : cases) {
             Build.VERSION.SDK_INT = item[0];
             AndroidUtilities.property = item[1] == 0 ? "" : "14";
@@ -138,7 +205,7 @@ class RegistrationProbe {
                     + ": expected one playback backend, found " + backends);
             }
         }
-        System.out.println("PASS: 9 Android/Xiaomi backend registration scenarios");
+        System.out.println("PASS: 11 Android/Xiaomi backend registration scenarios");
     }
 }
 '''.replace('EXPRESSION', expression)

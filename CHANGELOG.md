@@ -1,5 +1,17 @@
 # Changelog
 
+## 13.4.6-hyperos.1
+
+- Rebase onto official Telegram 13.4.6, now published as `TelegramMessenger/Telegram-Android`.
+- Prepare for Android 17 and HyperOS 4: restore the foreground service before a paused track
+  resumes, and ask for audio focus again after the system refused it.
+- Keep Telegram's new single audio session and bind headset buttons to it explicitly.
+- Move the video session rules to Telegram's new picture-in-picture implementation.
+- Add a new launcher icon with adaptive and themed variants.
+- Disable Firebase phone number verification, which works only in official builds.
+- Accept the reviewed `libsrtp` source and three reviewed links that point outside their archive.
+- Hash the source inventory in parallel; upstream now has more than 170,000 source files.
+
 ## 13.0.2-hyperos.1
 
 - Rebase onto official Telegram 13.0.2. The minimum Android version follows upstream to 6.0.

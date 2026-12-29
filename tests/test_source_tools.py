@@ -56,7 +56,7 @@ def tar_data(members):
     return result.getvalue()
 
 
-def entry(repository="DrKLO/Telegram", revision=ROOT_REVISION, path=".", content=None):
+def entry(repository="TelegramMessenger/Telegram-Android", revision=ROOT_REVISION, path=".", content=None):
     result = {
         "repository": repository,
         "revision": revision,
@@ -184,6 +184,26 @@ class ExtractionTest(WorkspaceTest):
         with self.assertRaises(source_tools.SourceError):
             source_tools.extract(archive, destination, "zip")
         self.assertEqual(list(destination.iterdir()), [])
+
+    def test_only_exact_reviewed_links_may_point_outside_and_are_never_followed(self):
+        name, target = sorted(source_tools.REVIEWED_OUTSIDE_LINKS)[0]
+        for link_name, link_target, accepted in ((name, target, True), (name, target + "x", False), ("other/link", target, False)):
+            with self.subTest(name=link_name, target=link_target):
+                link = zipfile.ZipInfo("root/" + link_name)
+                link.create_system = 3
+                link.external_attr = (stat.S_IFLNK | 0o777) << 16
+                archive = self.work / "reviewed.zip"
+                archive.write_bytes(zip_data([(link, link_target.encode())]))
+                destination = self.work / f"reviewed-{accepted}-{len(link_name)}-{len(link_target)}"
+                if not accepted:
+                    with self.assertRaises(source_tools.SourceError):
+                        source_tools.extract(archive, destination, "zip")
+                    continue
+                source_tools.extract(archive, destination, "zip")
+                self.assertFalse((destination / name).is_symlink())
+                self.assertEqual((destination / name).read_bytes(), target.encode())
+                metadata = json.loads((destination / ".tg-source-links.json").read_text(encoding="utf-8"))
+                self.assertEqual(metadata, {name: target})
 
     def test_zip_internal_file_links_are_materialized_from_archive_members(self):
         def link(name):
@@ -316,6 +336,18 @@ class LockEntryTest(unittest.TestCase):
             "path": "jni/libyuv", "filename": "libyuv.tar.gz", "format": "tar.gz",
             "url": f"https://chromium.googlesource.com/libyuv/libyuv/+archive/{MODULE_REVISION}.tar.gz",
         })
+        source_tools.validate_entry({
+            "repository": "libsrtp", "revision": MODULE_REVISION,
+            "path": "jni/libsrtp", "filename": "libsrtp.tar.gz", "format": "tar.gz",
+            "url": f"https://chromium.googlesource.com/chromium/deps/libsrtp/+archive/{MODULE_REVISION}.tar.gz",
+        })
+
+    def test_lock_made_before_the_official_repository_moved_stays_valid(self):
+        old = "DrKLO/Telegram"
+        source_tools.validate_entry(dict(entry(), repository=old,
+                                         url=f"https://codeload.github.com/{old}/zip/{ROOT_REVISION}"))
+        self.assertIn(old, source_tools.UPSTREAM_NAMES)
+        self.assertEqual(source_tools.UPSTREAM, source_tools.UPSTREAM_NAMES[0])
 
     def test_lock_rejects_unpinned_or_escaping_values_and_changed_urls(self):
         changes = (
@@ -325,8 +357,8 @@ class LockEntryTest(unittest.TestCase):
             {"format": "tar"}, {"sha256": "0" * 63}, {"sha256": "Z" * 64},
             {"url": "https://example.invalid/source.zip"},
             {"url": f"https://codeload.github.com/Other/Project/zip/{ROOT_REVISION}"},
-            {"url": f"https://codeload.github.com/DrKLO/Telegram/zip/{MODULE_REVISION}"},
-            {"url": f"http://codeload.github.com/DrKLO/Telegram/zip/{ROOT_REVISION}"},
+            {"url": f"https://codeload.github.com/TelegramMessenger/Telegram-Android/zip/{MODULE_REVISION}"},
+            {"url": f"http://codeload.github.com/TelegramMessenger/Telegram-Android/zip/{ROOT_REVISION}"},
         )
         for change in changes:
             with self.subTest(fields=tuple(change)):
@@ -512,23 +544,27 @@ class SubmoduleTest(WorkspaceTest):
         self.write_modules([
             ("jni/dependency", "https://github.com/Example/Dependency.git"),
             ("jni/libyuv", "https://chromium.googlesource.com/libyuv/libyuv"),
+            ("jni/libsrtp", "https://chromium.googlesource.com/chromium/deps/libsrtp"),
         ])
         known = [entry("Example/Dependency", MODULE_REVISION, "old/path", b"cached module")]
         tree = {"tree": [
             {"path": "jni/dependency", "type": "commit", "sha": MODULE_REVISION},
             {"path": "jni/libyuv", "type": "commit", "sha": "3" * 40},
+            {"path": "jni/libsrtp", "type": "commit", "sha": "5" * 40},
             {"path": "ordinary.txt", "type": "blob", "sha": "4" * 40},
         ]}
         with mock.patch.object(source_tools, "api", return_value=tree) as api:
             sources = source_tools.module_entries("Example/Parent", ROOT_REVISION, self.work, "nested", known)
         api.assert_called_once_with("Example/Parent", f"git/trees/{ROOT_REVISION}?recursive=1")
-        self.assertEqual([item["path"] for item in sources], ["nested/jni/dependency", "nested/jni/libyuv"])
+        self.assertEqual([item["path"] for item in sources], ["nested/jni/dependency", "nested/jni/libyuv", "nested/jni/libsrtp"])
         self.assertEqual(sources[0]["repository"], "Example/Dependency")
         self.assertEqual(sources[0]["revision"], MODULE_REVISION)
         self.assertEqual(sources[0]["sha256"], known[0]["sha256"])
         self.assertEqual(known[0]["path"], "old/path")
         self.assertEqual(sources[1]["repository"], "libyuv")
         self.assertTrue(sources[1]["url"].endswith("3" * 40 + ".tar.gz"))
+        self.assertEqual(sources[2]["repository"], "libsrtp")
+        self.assertTrue(sources[2]["url"].endswith("/chromium/deps/libsrtp/+archive/" + "5" * 40 + ".tar.gz"))
         for source in sources:
             source_tools.validate_entry(source)
 
@@ -540,6 +576,7 @@ class SubmoduleTest(WorkspaceTest):
     def test_unknown_hosts_traversal_and_unmatched_gitlinks_fail(self):
         cases = (
             ([("dep", "https://example.invalid/dependency.git")], ["dep"]),
+            ([("dep", "https://chromium.googlesource.com/chromium/deps/unreviewed")], ["dep"]),
             ([("../outside", "https://github.com/Example/Dependency")], ["../outside"]),
             ([("dep", "https://github.com/Example/Dependency")], []),
             ([("dep", "https://github.com/Example/Dependency")], ["dep", "undeclared"]),
@@ -621,9 +658,9 @@ class PreparationTest(WorkspaceTest):
         by_url = {root_entry["url"]: root_data, module_entry["url"]: module_data}
 
         def api(repository, endpoint):
-            if repository == "DrKLO/Telegram" and endpoint == "commits/master":
+            if repository == "TelegramMessenger/Telegram-Android" and endpoint == "commits/master":
                 return {"sha": ROOT_REVISION}
-            if repository == "DrKLO/Telegram" and endpoint == f"git/trees/{ROOT_REVISION}?recursive=1":
+            if repository == "TelegramMessenger/Telegram-Android" and endpoint == f"git/trees/{ROOT_REVISION}?recursive=1":
                 return {"tree": [{"path": "native/dep", "type": "commit", "sha": MODULE_REVISION}]}
             self.fail("Unexpected source API request")
 

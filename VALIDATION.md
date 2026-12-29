@@ -1,5 +1,49 @@
 # Release validation
 
+## 13.4.6-hyperos.1
+
+Checked on 2026-12-29 against official Telegram commit
+`4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7` (13.4.6, upstream code 7421).
+
+APK SHA-256: `e8da99d81e5c37e4f401de8ee737248d64398d4cffb29844c5ce4ee169e14823`
+
+### Build and artifact evidence
+
+- The complete Windows release build succeeded: 365 Gradle tasks, 18 minutes 22 seconds,
+  with JDK 21, Gradle 9.9.2, SDK 36, Build Tools 36.0.0, NDK 27.2.12479018, CMake 3.22.1.
+- Package `org.telegram.tgmedia.web`, version code `742101`, ABI `arm64-v8a`, minimum
+  Android 6.0, with the same `CN=TG Media Release` certificate as earlier releases.
+- Signature (v1 and v2), 16 KB ZIP alignment, manifest flags, compiled API setup, empty
+  compiled API credentials, ARM64 ELF, local-path, and English-only localization checks
+  passed. The APK contains 7,322 ZIP entries.
+
+### Source and regression evidence
+
+- 32 upstream archives (31 pinned submodules) were downloaded and verified; both patches
+  applied. Preparation recorded 174,582 file hashes, checked before compiling and packaging.
+- All 112 host tests passed on the prepared source. New tests cover the return to the
+  foreground before a paused track resumes, the video session in Telegram's new
+  picture-in-picture code, the moved official repository, and the reviewed source links.
+- The pause timeout, the media-button target selection, and the audio hardening rules were
+  read in the Android 17 platform source (`android17-release`).
+
+### Device evidence
+
+Installed over 13.0.2-hyperos.1 on a Xiaomi 14T (HyperOS 4.0.2, Android 17). The app data was
+kept and the app started without a crash. Media keys were sent with `cmd media_session dispatch`
+while TG Media was in the background and official Telegram 13.4.6 was running.
+
+- TG Media stayed the media button session while playing and paused.
+- `cmd media_session expire-temp-engaged-sessions` ended the ten-minute pause period early.
+  The system then removed the foreground state (`isForeground=false`).
+- The next play key returned the service to the foreground and started the audio track. Android
+  logged `Background started FGS: Allowed`, and no `AudioHardening` entry appeared.
+- The new launcher icon was displayed correctly in system settings.
+
+Not checked on this version: a physical headset or watch, audible output (the media volume was
+zero), a real ten-minute pause, handover to another media app, full-screen video and
+picture-in-picture controls, and calls.
+
 ## 13.0.2-hyperos.1
 
 Checked on 2026-10-17 against official Telegram commit

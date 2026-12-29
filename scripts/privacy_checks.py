@@ -20,12 +20,13 @@ _EXAMPLE_ACCOUNTS = {
     b"runner", b"builder", b"build", b"buildbot", b"jenkins", b"ci", b"test",
 }
 # Public metadata verified in the pinned upstream BoringSSL/tde2e and FFmpeg
-# static libraries and the isoparser 1.0.6 dependency. Hash only the home prefix.
+# static libraries, libtwidget_rust.a, and the isoparser 1.0.6 dependency. Hash only the home prefix.
 # Exact caller-supplied private values are checked before these exemptions.
 _UPSTREAM_HOME_PREFIXES = {
     "3ad999ae7117832fbc00d3524e7e62c87c130a8fc09f640b36f094798d8eed94",
     "17ece5cbd625ed4a3248e25c9e8d15c566fd9a0994f53eb36ab113524e9522bf",
     "c1f3b7218fec822dd0af27e7ff160be5cfc61c9b36ef933acfe474f8eb87fa86",
+    "17de5a5a6f05261eabd2327992279699a3a71ec7d0332956528ef88064aa0434",
 }
 _PRIVATE_KEY = re.compile(
     rb"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"

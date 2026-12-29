@@ -42,7 +42,7 @@ index b2fa7d3..ee5ae6f 100644
              if (intent.getExtras() == null) {
                  return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java b/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
-index 54ad910..e37017d 100644
+index 915b569..c1ceda6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
 @@ -64,6 +64,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
@@ -53,7 +53,7 @@ index 54ad910..e37017d 100644
  
      private static boolean supportBigNotifications = Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN;
      // Register only one playback backend. On modern Xiaomi ROMs the legacy
-@@ -96,6 +97,11 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -99,6 +100,11 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
  
      @Override
      public void onCreate() {
@@ -65,7 +65,7 @@ index 54ad910..e37017d 100644
          audioManager = (AudioManager) getSystemService(AUDIO_SERVICE);
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
              NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.messagePlayingDidSeek);
-@@ -250,6 +256,10 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -257,6 +263,10 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
      @SuppressLint("NewApi")
      @Override
      public int onStartCommand(Intent intent, int flags, int startId) {
@@ -76,7 +76,7 @@ index 54ad910..e37017d 100644
          try {
              if (intent != null && (getPackageName() + ".STOP_PLAYER").equals(intent.getAction())) {
                  MediaController.getInstance().cleanupPlayer(true, true);
-@@ -825,6 +835,10 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -856,6 +866,10 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
      @SuppressLint("NewApi")
      @Override
      public void onDestroy() {
@@ -84,11 +84,11 @@ index 54ad910..e37017d 100644
 +            super.onDestroy();
 +            return;
 +        }
-         unregisterReceiver(headsetPlugReceiver);
-         super.onDestroy();
-         stopForeground(true);
+         if (runningService == this) {
+             runningService = null;
+         }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ExternalActionActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ExternalActionActivity.java
-index 2486643..2a539f1 100644
+index 2cee6f8..721c986 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ExternalActionActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ExternalActionActivity.java
 @@ -69,9 +69,16 @@ public class ExternalActionActivity extends Activity implements INavigationLayou
@@ -114,7 +114,7 @@ index 2486643..2a539f1 100644
          super.onPause();
 +        if (awaitingApiSetup) return;
          actionBarLayout.onPause();
-         if (AndroidUtilities.isTablet()) {
+         if (AndroidUtilities.isTablet() && layersActionBarLayout != null) {
              layersActionBarLayout.onPause();
 @@ -522,12 +530,14 @@ public class ExternalActionActivity extends Activity implements INavigationLayou
      @Override
@@ -129,13 +129,13 @@ index 2486643..2a539f1 100644
          super.onResume();
 +        if (awaitingApiSetup) return;
          actionBarLayout.onResume();
-         if (AndroidUtilities.isTablet()) {
+         if (AndroidUtilities.isTablet() && layersActionBarLayout != null) {
              layersActionBarLayout.onResume();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index b616c4b..ab3b505 100644
+index 6ff5631..ba70d58 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -401,8 +401,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -407,8 +407,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
          if (!org.telegram.messenger.ApiCredentials.isConfigured(this)) {
              awaitingApiSetup = true;
              super.onCreate(savedInstanceState);

@@ -13,11 +13,12 @@ check stops the run. The script never silently substitutes an older revision and
 never uploads anything to GitHub by itself.
 
 Requirements: Python 3.12 or newer, Git, JDK 21, an Android SDK with accepted
-licenses, and enough free disk space for native compilation (allow at least 30 GB).
+licenses, enough free disk space for native compilation (allow at least 30 GB), and
+about 14 GB of free memory including the page file.
 The checked baseline uses SDK 36, Build Tools 36.0.0 and 35.0.0, NDK 27.2.12479018, and CMake
 3.22.1. Gradle is selected from the upstream wrapper version; if a matching local
 installation is unavailable, its distribution is downloaded and checked against
-the official Gradle SHA-256. The current baseline requires Gradle 8.13.
+the official Gradle SHA-256. The current baseline requires Gradle 9.9.2.
 
 Set `JAVA_HOME` and `ANDROID_HOME`. Install SDK packages with your SDK manager:
 
@@ -89,14 +90,15 @@ Android version code is `upstreamCode * 100 + revision`. Explicit
 output directories are never overwritten.
 
 `--locked path/to/sources.lock.json` reproduces a prior resolution from its saved
-manifest. GitHub archives are pinned by their SHA-256. googlesource (libyuv)
+manifest. GitHub archives are pinned by their SHA-256. googlesource (libyuv, libsrtp)
 regenerates archive bytes for every request, so its lock entry pins
 `content_sha256`, a digest of the extracted file paths and contents. Hashes for newly
 discovered commits are recorded from HTTPS downloads;
 this records provenance and detects later corruption, not an independent signature
 or an audit of all upstream changes. New or unsupported submodule hosts stop the
 build for review. Source archive traversal, escaping links, and case/path conflicts
-are rejected. Internal file links are materialized for Windows; original links,
+are rejected. Three iOS benchmark links in `mtproto-engine` are listed by exact name and
+target in `source_tools.py`; they are stored as text and never followed. Internal file links are materialized for Windows; original links,
 including upstream dangling test-resource links, are restored in source ZIPs.
 
 ## Outputs and publication

@@ -2,4 +2,5 @@
 <resources>
     <string name="MediaTestAppName">TG Media</string>
     <string name="AppName">TG Media (unofficial)</string>
+    <color name="tg_media_launcher_background">#1C1C1F</color>
 </resources>

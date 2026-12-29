@@ -162,7 +162,7 @@ import java.util.List;
 public class ServiceGatesProbe {{
     static class Base {{ void onCreate() {{}} void onDestroy() {{}} }}
     static class Player extends Base {{
-        boolean awaitingApiSetup, stopped; int initialized, started, destroyed;
+        static Player runningService; boolean awaitingApiSetup, stopped; int initialized, started, destroyed;
         static final int START_NOT_STICKY = 2;
         void stopSelf() {{ stopped = true; }}
         public void onCreate() {{ {player_create} initialized++; }}

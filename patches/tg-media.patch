@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 70c567d..46acf2d 100644
+index 1bbc8b8..29eb59c 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -1,5 +1,22 @@
@@ -25,29 +25,29 @@ index 70c567d..46acf2d 100644
  apply plugin: 'com.android.library'
  apply plugin: 'org.telegram.build-plugin'
  apply plugin: 'idea'
-@@ -137,6 +154,9 @@ android {
+@@ -157,6 +174,9 @@ android {
+ 
      defaultConfig {
-         minSdkVersion 23
-         targetSdkVersion 36
+         minSdk 23
 +        buildConfigField 'int', 'TG_API_ID', personalApiId
 +        buildConfigField 'boolean', 'TG_RUNTIME_API_CONFIG', runtimeApiConfig.toString()
 +        buildConfigField 'String', 'TG_API_HASH', '"' + personalApiHash + '"'
  
          vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
  
-@@ -146,6 +166,10 @@ android {
+@@ -166,6 +186,10 @@ android {
              cmake {
                  version '3.22.1'
-                 arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-21' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                 arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
 +                if (runtimeApiConfig) {
 +                    def sourceRoot = rootProject.projectDir.parentFile.absolutePath.replace('\\', '/')
 +                    arguments "-DTG_PUBLIC_SOURCE_ROOT=${sourceRoot}"
 +                }
-                 targets 'tmessages.49'
+                 targets 'tmessages.49', 'twidget'
              }
          }
 diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
-index f1fd720..ccdbedf 100644
+index 678eed5..98e5adb 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
 @@ -5,6 +5,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -62,10 +62,10 @@ index f1fd720..ccdbedf 100644
  set(CMAKE_ASM_FLAGS "${CFLAGS} -x assembler-with-cpp")
  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ffunction-sections -fdata-sections -fvisibility=hidden -flto=full")
 diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
-index 049c7b7..7daf4d7 100644
+index b296445..464fd95 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
-@@ -57,4 +57,12 @@
+@@ -96,4 +96,12 @@
  
  # Use -keep to explicitly keep any other classes shrinking would remove
  #-dontoptimize
@@ -81,10 +81,10 @@ index 049c7b7..7daf4d7 100644
 +    public static final boolean TG_RUNTIME_API_CONFIG;
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 5405be7..201a353 100644
+index 6898ab9..bd2bdb3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -189,7 +189,7 @@ public class ApplicationLoader extends Application {
+@@ -190,7 +190,7 @@ public class ApplicationLoader extends Application {
      }
  
      public static void postInitApplication() {
@@ -93,9 +93,9 @@ index 5405be7..201a353 100644
              return;
          }
          applicationInited = true;
-@@ -290,6 +290,16 @@ public class ApplicationLoader extends Application {
- 
-         super.onCreate();
+@@ -305,6 +305,16 @@ public class ApplicationLoader extends Application {
+             return;
+         }
  
 +        applicationHandler = new Handler(getMainLooper());
 +        initializeTelegram();
@@ -110,7 +110,7 @@ index 5405be7..201a353 100644
          // AndroidUtilities must be initialized before FileLog
          final String helloWorld = AndroidUtilities.getHelloWorld();
  
-@@ -365,6 +375,7 @@ public class ApplicationLoader extends Application {
+@@ -390,6 +400,7 @@ public class ApplicationLoader extends Application {
      });
  
      public static void startPushService() {
@@ -118,19 +118,19 @@ index 5405be7..201a353 100644
          SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
          boolean enabled;
          if (preferences.contains("pushService")) {
-@@ -386,6 +397,7 @@ public class ApplicationLoader extends Application {
-     @Override
-     public void onConfigurationChanged(Configuration newConfig) {
-         super.onConfigurationChanged(newConfig);
+@@ -415,6 +426,7 @@ public class ApplicationLoader extends Application {
+         if (org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {
+             return;
+         }
 +        if (!ApiCredentials.isConfigured(applicationContext)) return;
          try {
              LocaleController.getInstance().onDeviceConfigurationChange(newConfig);
              AndroidUtilities.checkDisplaySize(applicationContext, newConfig);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
-index 4ed7e64..e648eee 100644
+index c4a3632..a7070fa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
-@@ -21,27 +21,27 @@ public class BuildVars {
+@@ -21,28 +21,28 @@ public class BuildVars {
      public static boolean DEBUG_VERSION = BuildConfig.DEBUG_VERSION;
      public static boolean LOGS_ENABLED = BuildConfig.DEBUG_VERSION;
      public static boolean DEBUG_PRIVATE_VERSION = BuildConfig.DEBUG_PRIVATE_VERSION;
@@ -162,54 +162,85 @@ index 4ed7e64..e648eee 100644
  
      // works only on official app ids, disable on your forks
 -    public static boolean SUPPORTS_PASSKEYS = true;
+-    public static boolean SUPPORTS_FPNV = true;
 +    public static boolean SUPPORTS_PASSKEYS = false;
++    public static boolean SUPPORTS_FPNV = false;
  
      static {
          if (ApplicationLoader.applicationContext != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index e7805d3..4856b5c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -3212,6 +3212,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+             }
+             if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+                 audioFocus = AUDIO_FOCUSED;
++            } else {
++                // Android 17 refuses focus to a background app without a foreground service.
++                // Forget the refused request so the next play asks again.
++                hasAudioFocus = 0;
+             }
+         }
+     }
+@@ -4403,6 +4407,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+         }
+ 
+         try {
++            MusicPlayerService.ensureForegroundForPlayback();
+             startProgressTimer(playingMessageObject);
+             if (audioVolumeAnimator != null) {
+                 audioVolumeAnimator.removeAllListeners();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java b/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
-index 7437ba8..54ad910 100644
+index dca0160..915b569 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
-@@ -66,9 +66,12 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -66,11 +66,15 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
      private AudioManager audioManager;
  
      private static boolean supportBigNotifications = Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN;
--    private static boolean supportLockScreenControls = Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || !TextUtils.isEmpty(AndroidUtilities.getSystemProperty("ro.miui.ui.version.code"));
+-    // legacy RemoteControlClient registers one more media session on every play, on HyperOS that pauses other players and mutes the stream
+-    private static boolean supportLockScreenControls = Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && !TextUtils.isEmpty(AndroidUtilities.getSystemProperty("ro.miui.ui.version.code"));
 +    // Register only one playback backend. On modern Xiaomi ROMs the legacy
 +    // RemoteControlClient creates an additional session competing with MediaSession.
 +    private static boolean supportLockScreenControls = Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP;
  
-     private MediaSessionCompat mediaSession;
+     // kept across service restarts: a new session on every voice/round message play (HyperOS) pauses other players and mutes the stream
+     private static MediaSessionCompat mediaSession;
++    private static MusicPlayerService runningService;
 +    private MediaButtonOwnership mediaButtonOwnership;
++    private Notification lastNotification;
      private PlaybackStateCompat.Builder playbackState;
      private Bitmap albumArtPlaceholder;
      private int notificationMessageID;
-@@ -112,7 +115,15 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
-         });
+@@ -115,7 +119,16 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
  
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
--            mediaSession = new MediaSessionCompat(this, "telegramAudioPlayer");
-+            // The manifest also contains the VoIP media-button receiver, so automatic
-+            // receiver discovery is ambiguous. Bind playback buttons explicitly.
-+            ComponentName mediaButtonReceiver = new ComponentName(this, MusicPlayerReceiver.class);
-+            Intent mediaButtonIntent = new Intent(Intent.ACTION_MEDIA_BUTTON).setComponent(mediaButtonReceiver);
-+            PendingIntent mediaButtonPendingIntent = PendingIntent.getBroadcast(this, 0,
-+                    mediaButtonIntent, PendingIntent.FLAG_UPDATE_CURRENT
-+                            | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0));
-+            mediaSession = new MediaSessionCompat(this, "telegramAudioPlayer", mediaButtonReceiver, mediaButtonPendingIntent);
-+            mediaSession.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);
+             if (mediaSession == null) {
+-                mediaSession = new MediaSessionCompat(getApplicationContext(), "telegramAudioPlayer");
++                // The manifest also contains the VoIP media-button receiver, so automatic
++                // receiver discovery is ambiguous. Bind playback buttons explicitly.
++                Context appContext = getApplicationContext();
++                ComponentName mediaButtonReceiver = new ComponentName(appContext, MusicPlayerReceiver.class);
++                Intent mediaButtonIntent = new Intent(Intent.ACTION_MEDIA_BUTTON).setComponent(mediaButtonReceiver);
++                PendingIntent mediaButtonPendingIntent = PendingIntent.getBroadcast(appContext, 0,
++                        mediaButtonIntent, PendingIntent.FLAG_UPDATE_CURRENT
++                                | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0));
++                mediaSession = new MediaSessionCompat(appContext, "telegramAudioPlayer", mediaButtonReceiver, mediaButtonPendingIntent);
++                mediaSession.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);
+             }
              playbackState = new PlaybackStateCompat.Builder();
              albumArtPlaceholder = Bitmap.createBitmap(AndroidUtilities.dp(102), AndroidUtilities.dp(102), Bitmap.Config.ARGB_8888);
-             Drawable placeholder = getResources().getDrawable(R.drawable.nocover_big);
-@@ -226,6 +237,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -230,6 +243,8 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
                  }
              });
              mediaSession.setActive(true);
 +            mediaButtonOwnership = new MediaButtonOwnership(this);
++            runningService = this;
              updateRepeatMode();
              updateShuffleMode();
          }
-@@ -527,6 +539,9 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -531,6 +546,9 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
              }
  
              mediaSession.setPlaybackState(playbackState.build());
@@ -219,7 +250,61 @@ index 7437ba8..54ad910 100644
              updateRepeatMode();
              updateShuffleMode();
              MediaMetadataCompat.Builder meta = new MediaMetadataCompat.Builder()
-@@ -819,6 +834,9 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -550,9 +568,9 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+             notification = bldr.build();
+ 
+             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+-                if (!foregroundServiceIsStarted) {
+-                    foregroundServiceIsStarted = true;
+-                    startForeground(ID_NOTIFICATION, notification);
++                lastNotification = notification;
++                if (!foregroundServiceIsStarted || isPlaying) {
++                    promoteToForeground();
+                 } else {
+                     NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                     nm.notify(ID_NOTIFICATION, notification);
+@@ -721,6 +739,30 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+         }
+     }
+ 
++    /**
++     * Android 17 silences background audio of an app without a foreground service, and the system
++     * may drop that state during a long pause. Restore it before a paused track starts again;
++     * repeating the call for a service that is still in the foreground changes nothing.
++     */
++    static void ensureForegroundForPlayback() {
++        MusicPlayerService service = runningService;
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && service != null && service.lastNotification != null) {
++            service.promoteToForeground();
++        }
++    }
++
++    private void promoteToForeground() {
++        foregroundServiceIsStarted = true;
++        try {
++            startForeground(ID_NOTIFICATION, lastNotification);
++        } catch (IllegalStateException e) {
++            // Background start refused: keep the controls visible and retry on the next play.
++            FileLog.e(e);
++            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
++            nm.notify(ID_NOTIFICATION, lastNotification);
++        }
++    }
++
+     private void updatePlaybackState(long seekTo) {
+         if (Build.VERSION.SDK_INT < 21) {
+             return;
+@@ -814,6 +856,9 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+     @SuppressLint("NewApi")
+     @Override
+     public void onDestroy() {
++        if (runningService == this) {
++            runningService = null;
++        }
+         unregisterReceiver(headsetPlugReceiver);
+         super.onDestroy();
+         stopForeground(true);
+@@ -823,6 +868,9 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
              metadataEditor.apply();
              audioManager.unregisterRemoteControlClient(remoteControlClient);
          }
@@ -227,9 +312,9 @@ index 7437ba8..54ad910 100644
 +            mediaButtonOwnership.release();
 +        }
          if (mediaSession != null) {
-             mediaSession.release();
-         }
-@@ -865,4 +883,4 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+             mediaSession.setCallback(null);
+             // the session is reused, so don't leave the last PLAYING state behind for system media controls
+@@ -873,4 +921,4 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
              }
          }
      }
@@ -237,10 +322,10 @@ index 7437ba8..54ad910 100644
 \ No newline at end of file
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index ac2f0cb..34786ea 100644
+index ddf7585..038d4f8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -151,6 +151,18 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -152,6 +152,18 @@ public class NotificationsController extends BaseController implements Notificat
      private long lastSoundPlay;
      private long lastSoundOutPlay;
      private SoundPool soundPool;
@@ -259,7 +344,7 @@ index ac2f0cb..34786ea 100644
      private int soundIn;
      private int soundOut;
      private int soundRecord;
-@@ -3422,6 +3434,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -3445,6 +3457,7 @@ public class NotificationsController extends BaseController implements Notificat
                              FileLog.e(e);
                          }
                      }
@@ -267,7 +352,7 @@ index ac2f0cb..34786ea 100644
                  } catch (Exception e) {
                      FileLog.e(e);
                  }
-@@ -5974,6 +5987,11 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5999,6 +6012,11 @@ public class NotificationsController extends BaseController implements Notificat
          return finalBitmap;
      }
  
@@ -279,7 +364,7 @@ index ac2f0cb..34786ea 100644
      public void playOutChatSound() {
          if (!inChatSoundEnabled || MediaController.getInstance().isRecordingAudio()) {
              return;
-@@ -6014,6 +6032,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -6039,6 +6057,7 @@ public class NotificationsController extends BaseController implements Notificat
                          FileLog.e(e);
                      }
                  }
@@ -299,24 +384,11 @@ index d63cdf5..67d16ee 100644
              if (hasServices == null) {
                  try {
                      int resultCode = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(ApplicationLoader.applicationContext);
-diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/pip/PipActivityController.java b/TMessagesProj/src/main/java/org/telegram/messenger/pip/PipActivityController.java
-index a39d08f..8817fb7 100644
---- a/TMessagesProj/src/main/java/org/telegram/messenger/pip/PipActivityController.java
-+++ b/TMessagesProj/src/main/java/org/telegram/messenger/pip/PipActivityController.java
-@@ -154,7 +154,7 @@ public class PipActivityController {
-                 // Log.i(PipSource.TAG, "[MEDIA] stop media session");
-             }
- 
--            if (newSource != null) {
-+            if (newMediaSession) {
-                 mediaSession = new MediaSession.Builder(activity, newSource.player)
-                         .setId("pip-media-session")
-                         .build();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-index 0ef54fc..9e12510 100644
+index 4078acc..7ef8835 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-@@ -549,7 +549,7 @@ public class AlertsCreator {
+@@ -603,7 +603,7 @@ public class AlertsCreator {
              } else {
                  return showSimpleAlert(fragment, error.text);
              }
@@ -326,10 +398,10 @@ index 0ef54fc..9e12510 100644
                  return showSimpleAlert(fragment, LocaleController.getString(R.string.InvalidPhoneNumber));
              } else if (error.text.contains("PHONE_CODE_EMPTY") || error.text.contains("PHONE_CODE_INVALID")) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index f22821a..b616c4b 100644
+index 52638cf..6ff5631 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -394,8 +394,17 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -400,8 +400,17 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
      private FrameMetricsOverlayView frameMetricsOverlayView;
      // private RefreshRateController refreshRateController;
  
@@ -347,7 +419,7 @@ index f22821a..b616c4b 100644
          isActive = true;
          activeInstanceCount++;
          if (BuildVars.DEBUG_VERSION) {
-@@ -6857,6 +6866,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -7119,6 +7128,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
  
      @Override
      protected void onDestroy() {
@@ -356,10 +428,10 @@ index f22821a..b616c4b 100644
 +            return;
 +        }
          GramWalletStorageAuth.onActivityDestroyed(this);
+         PipCoordinator.getInstance().onActivityDestroy(this);
          isActive = false;
-         activeInstanceCount--;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 80e6e90..6de1c68 100644
+index cf5884d..d830fcb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -146,6 +146,8 @@ import org.telegram.ui.recyclerview.LinearSmoothScrollerEnd;
@@ -371,16 +443,16 @@ index 80e6e90..6de1c68 100644
  import androidx.media3.exoplayer.ExoPlayer;
  import androidx.media3.common.Format;
  import androidx.media3.exoplayer.analytics.AnalyticsListener;
-@@ -350,6 +352,8 @@ import me.vkryl.core.reference.ReferenceList;
+@@ -349,6 +351,8 @@ import me.vkryl.core.reference.ReferenceList;
  @OptIn(markerClass = UnstableApi.class)
- public class PhotoViewer implements NotificationCenter.NotificationCenterDelegate, GestureDetector2.OnGestureListener, GestureDetector2.OnDoubleTapListener, IPipSourceDelegate, FactorAnimator.Target {
+ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegate, GestureDetector2.OnGestureListener, GestureDetector2.OnDoubleTapListener, FactorAnimator.Target {
  
 +    private MediaSession videoMediaSession;
 +
      private static final int ANIMATOR_ID_POLL_ATTACH_BUTTONS_VISIBLE = 0;
      private final BoolAnimator animatorPollAttachButtonsVisibility = new BoolAnimator(ANIMATOR_ID_POLL_ATTACH_BUTTONS_VISIBLE, this, CubicBezierInterpolator.EASE_OUT_QUINT, 380);
  
-@@ -10335,6 +10339,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10441,6 +10445,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      private void preparePlayer(ArrayList<VideoPlayer.Quality> videoUrises, Uri uri, boolean playWhenReady, boolean preview, MediaController.SavedFilterState savedFilterState, boolean livePhoto, long videoByteOffset) {
@@ -389,17 +461,7 @@ index 80e6e90..6de1c68 100644
          if (!preview) {
              currentPlayingVideoFile = uri;
              currentPlayingVideoQualityFiles = videoUrises;
-@@ -10483,7 +10489,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
-                         .setTagPrefix("photo-viewer-" + videoPlayer.playerId)
-                         .setContentView(aspectRatioFrameLayout)
-                         .setPlaceholderView(pipPlaceholderView)
--                        .setNeedMediaSession(true)
-+                        // PhotoViewer owns the session even while paused or outside PiP.
-+                        .setNeedMediaSession(!useVideoMediaSession)
-                         .build();
-                 }
-                 newPlayerCreated = true;
-@@ -10729,6 +10736,31 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10789,6 +10795,31 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              }
          }
  
@@ -431,7 +493,7 @@ index 80e6e90..6de1c68 100644
          Boolean savedLooping = VideoPlayer.getLooping(currentMessageObject);
          if (livePhoto) {
              playerLooping = false;
-@@ -10947,6 +10979,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11000,6 +11031,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      private void releasePlayer(boolean onClose) {
@@ -439,11 +501,21 @@ index 80e6e90..6de1c68 100644
 +            videoMediaSession.release();
 +            videoMediaSession = null;
 +        }
-         usedSurfaceView = false;
-         if (pipSource != null) {
-             pipSource.destroy();
+         playerCaptionsQualityUri = null;
+         AndroidUtilities.cancelRunOnUIThread(retryPlayerCaptionsVideo);
+         if (playerCaptions != null) {
+@@ -23909,7 +23944,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             if (isEmbed()) {
+                 return null;
+             }
+-            return videoPlayer != null ? videoPlayer.player : null;
++            // PhotoViewer already owns a session for this player, also outside PiP.
++            return videoPlayer != null && videoMediaSession == null ? videoPlayer.player : null;
+         }
+ 
+         @Override
 diff --git a/TMessagesProj_AppStandalone/build.gradle b/TMessagesProj_AppStandalone/build.gradle
-index 8c7a853..4211d9c 100644
+index 1d54701..a9792af 100644
 --- a/TMessagesProj_AppStandalone/build.gradle
 +++ b/TMessagesProj_AppStandalone/build.gradle
 @@ -1,3 +1,8 @@
@@ -455,7 +527,7 @@ index 8c7a853..4211d9c 100644
  apply plugin: 'com.android.application'
  apply plugin: 'org.telegram.build-app-plugin'
  
-@@ -57,10 +62,10 @@ android {
+@@ -55,10 +60,10 @@ android {
          }
  
          release {
@@ -470,7 +542,7 @@ index 8c7a853..4211d9c 100644
          }
      }
  
-@@ -99,7 +104,10 @@ android {
+@@ -97,7 +102,10 @@ android {
          manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
      }
      sourceSets.standalone {
@@ -481,16 +553,13 @@ index 8c7a853..4211d9c 100644
 +        }
      }
  
-     flavorDimensions "minApi"
-@@ -107,13 +115,13 @@ android {
+     flavorDimensions = ["minApi"]
+@@ -105,10 +113,10 @@ android {
      productFlavors {
          afat {
              ndk {
 -                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
 +                abiFilters "arm64-v8a"
-             }
-             ext {
-                 abiVersionCode = 9
              }
              sourceSets.standalone {
 -                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
@@ -498,18 +567,8 @@ index 8c7a853..4211d9c 100644
              }
          }
      }
-@@ -124,6 +132,9 @@ android {
-         variant.outputs.all { output ->
-             outputFileName = "app.apk"
-             output.versionCodeOverride = defaultConfig.versionCode * 10 + variant.productFlavors.get(0).abiVersionCode
-+            if (variant.buildType.name == 'standalone' && project.hasProperty('PERSONAL_VERSION_CODE')) {
-+                output.versionCodeOverride = Integer.parseInt(project.property('PERSONAL_VERSION_CODE'))
-+            }
-         }
-     }
- 
-@@ -163,4 +174,6 @@ android {
-     }
+@@ -149,4 +157,6 @@ telegramApp {
+     apkName = "app.apk"
  }
  
 -apply plugin: 'com.google.gms.google-services'
@@ -517,10 +576,24 @@ index 8c7a853..4211d9c 100644
 +    apply plugin: 'com.google.gms.google-services'
 +}
 diff --git a/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt b/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt
-index 5007845..01cf637 100644
+index 3a211e4..67895c9 100644
 --- a/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt
 +++ b/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt
-@@ -33,14 +33,16 @@ class TelegramBuildAppPlugin : Plugin<Project> {
+@@ -50,7 +50,12 @@ class TelegramBuildAppPlugin : Plugin<Project> {
+                 .defaultConfig.versionCode
+                 ?: error("defaultConfig.versionCode is not set in ${project.path}")
+             (variant as ApplicationVariant).outputs.forEach { output ->
+-                output.versionCode.set(baseVersionCode * 10 + abiVersionCode)
++                val releaseVersionCode = if (variant.buildType == "standalone") {
++                    project.providers.gradleProperty("PERSONAL_VERSION_CODE").orNull?.toInt()
++                } else {
++                    null
++                }
++                output.versionCode.set(releaseVersionCode ?: (baseVersionCode * 10 + abiVersionCode))
+                 if (telegramApp.apkName.isPresent) {
+                     output.outputFileName.set(telegramApp.apkName)
+                 }
+@@ -72,14 +77,16 @@ class TelegramBuildAppPlugin : Plugin<Project> {
                      }
                  )
  
